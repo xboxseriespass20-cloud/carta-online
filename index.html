@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carta para Gemmita</title>
+  <style>
+    :root {
+      --bg: #f3e9dd;
+      --envelope: #fee8d5;
+      --paper: #fff9f2;
+      --accent: #d46a5d;
+      --text: #333;
+      --shadow: rgba(0, 0, 0, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #f1eae4 0%, #f3e9dd 60%, #e3d3c7 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .container {
+      width: min(640px, 100%);
+    }
+
+    .title {
+      text-align: center;
+      margin-bottom: 18px;
+      letter-spacing: 0.05em;
+    }
+
+    .title h1 {
+      font-size: clamp(2rem, 3vw, 3rem);
+      margin-bottom: 8px;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 4 / 3;
+      margin: 0 auto;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope:hover {
+      transform: translateY(-4px);
+    }
+
+    .cover,
+    .paper {
+      position: absolute;
+      inset: 0;
+      border-radius: 40px;
+      background: var(--envelope);
+      box-shadow: 0 20px 20px var(--shadow);
+      overflow: hidden;
+    }
+
+    .cover {
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      transition: transform 0.5s ease;
+      transform-origin: top;
+    }
+
+    .cover.open {
+      transform: translateY(-100%) rotateX(15deg);
+    }
+
+    .cover h2 {
+      font-size: 2rem;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .cover p {
+      margin-top: 10px;
+      line-height: 1.5;
+      opacity: 0.9;
+    }
+
+    .paper {
+      padding: 0px 27px 30px;
+      background: linear-gradient(120deg, var(--paper) 0%, #fef9f5 100%);
+      transform: translateY(40px);
+      transition: transform 0.5s ease, opacity 0.5s ease;
+      opacity: 0;
+    }
+
+    .paper.open {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .paper .label {
+      font-size: 1.25rem;
+      margin-bottom: 0px;
+      color: #8a6d63;
+    }
+
+    .paper textarea {
+      width: 100%;
+      min-height: 220px;
+      border-radius: 16px;
+      border: 1px solid rgba(22, 21, 20, 0.28);
+      padding: 6px;
+      resize: none;
+      font-size: 1rem;
+      font-family: inherit;
+      line-height: 1.5;
+      background: #fffdf9;
+      color: var(--text);
+      cursor: default;
+    }
+
+    .paper textarea:focus {
+      outline: none;
+    }
+
+    .actions {
+      margin-top: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .actions button {
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .actions button:hover {
+      transform: translateY(-1px);
+    }
+
+    .actions button.primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .actions button.secondary {
+      background: white;
+      color: var(--text);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .share-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .share-buttons button {
+      min-height: 48px;
+      font-weight: 600;
+    }
+
+    .message {
+      text-align: center;
+      margin-top: 18px;
+      color: #6d4b45;
+      font-size: 0.95rem;
+      min-height: 24px;
+    }
+
+    .share-panel {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .share-panel-toggle {
+      background: var(--accent);
+      color: rgb(241, 238, 238);
+      border: none;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.16);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .share-panel-toggle:hover {
+      transform: translateY(-1px);
+    }
+
+    .share-panel-menu {
+      display: none;
+      flex-direction: row;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      padding: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(8px);
+    }
+
+    .share-panel-menu.open {
+      display: flex;
+    }
+
+    .share-panel-menu button {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: white;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      font-weight: 600;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .share-panel-menu button:hover {
+      transform: translateX(2px);
+      background: #fff7f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title">
+      <h1>Una carta para</h1>
+      <p>Haz clic en la carta para abrirla y leer lo que dice.</p>
+    </div>
+
+    <div class="envelope" id="envelope">
+      <div class="cover" id="envelopeCover">
+        <div>
+          <h2>Gemmita</h2>
+          <p>Presiona aquí para abrir la carta.</p>
+        </div>
+      </div>
+      <div class="paper" id="letterPaper">
+        <div class="label">Para ti:</div>
+        <textarea id="messageInput" placeholder="para ti..." rows="10" readonly>Gemma, en pocos días es tu examen de admisión, y sé que estás nerviosa, y la verdad entiendo mucho tu situación.
+
+Por este medio tu amigo Ricardo te desea éxito en este examen y en la vida, te deseo lo mejor para ti, espero logres tus sueños.
+Eres una persona increíble, admirable, amable, atenta, alegre y sobre todo inteligente.
+
+Se que llevemos poco tiempo de conocernos, pero para mí tu eres una persona importante y parte de mi vida, siempre nos hemos apoyado en este proceso y nos hemos ayudado, por qué en momentos difíciles tú me has ayudado y me has animado a seguir adelante y confiar en mí mismo, por qué eso hacen los amigos.
+
+en algún momento de mi vida donde me quede solo y todos se alejaban de mí, llegaste tu a hacerme compañía, contándome anécdotas, contándome de tu vida, de tus problemas, de tus sueños etc. En algún momento de la vida ojalá conocerte en persona y poderte decirte gracias por estar cuando mas lo necesitaba. palabras me faltan para describir nuestra amistad.
+
+Desde la distancia te digo "Te quiero" y vamos con todo por ese
+"Aspirante seleccionado"🍀</textarea>
+
+        <div class="actions">
+          <button class="primary" id="sendButton">Enviar carta</button>
+          <button class="secondary" id="closeButton">Cerrar carta</button>
+        </div>
+
+        <div class="share-buttons">
+          <button class="secondary" id="whatsappButton">Compartir WhatsApp</button>
+          <button class="secondary" id="instagramButton">Compartir Instagram</button>
+          <button class="secondary" id="copyLinkButton">Copiar link</button>
+        </div>
+
+        <div class="message" id="statusMessage"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="share-panel" id="sharePanel">
+    <button class="share-panel-toggle" id="sharePanelToggle">Compartir carta</button>
+    <div class="share-panel-menu" id="sharePanelMenu">
+      <button id="sideInstagramButton">Instagram</button>
+      <button id="sideWhatsappButton">WhatsApp</button>
+      <button id="sideCopyLinkButton">Copiar link</button>
+    </div>
+  </div>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+    const cover = document.getElementById('envelopeCover');
+    const paper = document.getElementById('letterPaper');
+    const messageInput = document.getElementById('messageInput');
+    const sendButton = document.getElementById('sendButton');
+    const closeButton = document.getElementById('closeButton');
+    const whatsappButton = document.getElementById('whatsappButton');
+    const instagramButton = document.getElementById('instagramButton');
+    const copyLinkButton = document.getElementById('copyLinkButton');
+    const sideWhatsappButton = document.getElementById('sideWhatsappButton');
+    const sideInstagramButton = document.getElementById('sideInstagramButton');
+    const sideCopyLinkButton = document.getElementById('sideCopyLinkButton');
+    const sharePanelToggle = document.getElementById('sharePanelToggle');
+    const sharePanelMenu = document.getElementById('sharePanelMenu');
+    const statusMessage = document.getElementById('statusMessage');
+
+    function openLetter() {
+      cover.classList.add('open');
+      paper.classList.add('open');
+      statusMessage.textContent = '';
+    }
+
+    function closeLetter(message = 'La carta se ha cerrado.') {
+      cover.classList.remove('open');
+      paper.classList.remove('open');
+      statusMessage.textContent = message;
+    }
+
+    envelope.addEventListener('click', (event) => {
+      if (event.target.closest('#closeButton') || event.target.closest('#sendButton') || event.target.closest('#whatsappButton') || event.target.closest('#instagramButton') || event.target.closest('#copyLinkButton')) {
+        return;
+      }
+      openLetter();
+    });
+
+    closeButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      closeLetter('La carta se cerró.');
+    });
+
+    sendButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const text = messageInput.value.trim();
+      if (!text) {
+        statusMessage.textContent = 'Escribe un mensaje antes de enviar.';
+        return;
+      }
+      statusMessage.textContent = 'Carta enviada con éxito. ¡Gracias!';
+      setTimeout(() => closeLetter('La carta fue enviada y cerrada.'), 1200);
+    });
+
+    whatsappButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openWhatsAppShare();
+    });
+
+    instagramButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openInstagramShare();
+    });
+
+    copyLinkButton.addEventListener('click', async (event) => {
+      event.stopPropagation();
+      await copyLink();
+    });
+
+    sideWhatsappButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openWhatsAppShare();
+      sharePanelMenu.classList.remove('open');
+    });
+
+    sideInstagramButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openInstagramShare();
+      sharePanelMenu.classList.remove('open');
+    });
+
+    sideCopyLinkButton.addEventListener('click', async (event) => {
+      event.stopPropagation();
+      await copyLink();
+      sharePanelMenu.classList.remove('open');
+    });
+
+    sharePanelToggle.addEventListener('click', (event) => {
+      event.stopPropagation();
+      sharePanelMenu.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('#sharePanel')) {
+        sharePanelMenu.classList.remove('open');
+      }
+    });
+
+    async function copyLink() {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        statusMessage.textContent = 'Link copiado al portapapeles.';
+      } catch (error) {
+        statusMessage.textContent = 'No se pudo copiar el link. Usa Ctrl+C.';
+      }
+    }
+
+    function openWhatsAppShare() {
+      const text = encodeURIComponent(messageInput.value.trim() || 'Carta para Gemmita');
+      const url = `https://wa.me/?text=${text}`;
+      window.open(url, '_blank');
+    }
+
+    function openInstagramShare() {
+      const url = `https://www.instagram.com/`;
+      window.open(url, '_blank');
+      statusMessage.textContent = 'Abriendo Instagram. Copia el mensaje para compartirlo.';
+    }
+  </script>
+</body>
+</html>
